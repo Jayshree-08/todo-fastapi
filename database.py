@@ -17,5 +17,15 @@ def create_table():
     )
     """)
 
+    cursor.execute("PRAGMA table_info(tasks)")
+
+    columns = [row["name"] for row in cursor.fetchall()]
+
+    if "completed" not in columns:
+        cursor.execute("""
+            ALTER TABLE tasks
+            ADD COLUMN completed INTEGER NOT NULL DEFAULT 0
+        """)
+
     conn.commit()
     conn.close()

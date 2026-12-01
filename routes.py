@@ -1,9 +1,12 @@
+
 from fastapi import APIRouter, HTTPException
 from database import get_connection
 from models import Task, TaskResponse, MessageResponse
 
 router = APIRouter()
 
+
+# CREATE TASK
 @router.post("/tasks", status_code=201, response_model=TaskResponse)
 def create_task(task: Task):
 
@@ -11,8 +14,8 @@ def create_task(task: Task):
     cursor = conn.cursor()
 
     cursor.execute(
-        "INSERT INTO tasks (title) VALUES (?)",
-        (task.title,)
+        "INSERT INTO tasks (title, completed) VALUES (?, ?)",
+        (task.title, task.completed)
     )
 
     conn.commit()
@@ -23,9 +26,12 @@ def create_task(task: Task):
 
     return {
         "id": new_id,
-        "title": task.title
+        "title": task.title,
+        "completed": task.completed
     }
 
+
+# GET ALL TASKS
 @router.get("/tasks", response_model=list[TaskResponse])
 def get_tasks():
 
@@ -42,6 +48,8 @@ def get_tasks():
 
     return result
 
+
+# UPDATE TASK
 @router.put("/tasks/{task_id}", response_model=MessageResponse)
 def update_task(task_id: int, updated_task: Task):
 
@@ -49,8 +57,8 @@ def update_task(task_id: int, updated_task: Task):
     cursor = conn.cursor()
 
     cursor.execute(
-        "UPDATE tasks SET title = ? WHERE id = ?",
-        (updated_task.title, task_id)
+        "UPDATE tasks SET title = ?, completed = ? WHERE id = ?",
+        (updated_task.title, updated_task.completed, task_id)
     )
 
     conn.commit()
@@ -66,6 +74,8 @@ def update_task(task_id: int, updated_task: Task):
 
     return {"message": "Task updated successfully"}
 
+
+# DELETE TASK
 @router.delete("/tasks/{task_id}", response_model=MessageResponse)
 def delete_task(task_id: int):
 
@@ -90,3 +100,4 @@ def delete_task(task_id: int):
         )
 
     return {"message": "Task deleted successfully"}
+
